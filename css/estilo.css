@@ -1,0 +1,368 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html, body {
+    height: 100%;
+    overflow: hidden;
+}
+
+body {
+    background: radial-gradient(ellipse at center, #2a1450 0%, #120726 55%, #05020c 100%);
+    font-family: 'Press Start 2P', monospace;
+    color: #fff;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+}
+
+/* ---------- Escena (la "cámara") ---------- */
+#escena {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6vmin;
+    will-change: transform;
+}
+
+#particulas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 5;
+}
+
+#saludo {
+    font-size: clamp(12px, 3.2vmin, 22px);
+    color: #ffd84a;
+    text-shadow: 3px 3px 0 #6a2b00;
+    transition: opacity .5s;
+}
+
+.aviso {
+    font-size: clamp(12px, 3.5vmin, 24px);
+    text-align: center;
+    line-height: 1.8;
+    padding: 0 6vw;
+    color: #c9b8ff;
+}
+
+/* ---------- Rayos de luz ---------- */
+#rayos {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 170vmax;
+    height: 170vmax;
+    margin: -85vmax 0 0 -85vmax;
+    background: repeating-conic-gradient(
+        rgba(255, 230, 120, .55) 0deg 6deg,
+        transparent 6deg 15deg,
+        rgba(120, 220, 255, .35) 15deg 20deg,
+        transparent 20deg 30deg
+    );
+    -webkit-mask: radial-gradient(circle, #000 0%, rgba(0,0,0,.6) 25%, transparent 60%);
+    mask: radial-gradient(circle, #000 0%, rgba(0,0,0,.6) 25%, transparent 60%);
+    opacity: 0;
+    transform: scale(.2);
+    transition: opacity .6s, transform 1s cubic-bezier(.2, 1.6, .4, 1);
+    pointer-events: none;
+}
+
+#rayos.activos {
+    opacity: 1;
+    transform: scale(1);
+    animation: girar 9s linear infinite;
+}
+
+@keyframes girar {
+    to { rotate: 360deg; }
+}
+
+/* ---------- Cofre pixel-art ---------- */
+#cofre {
+    position: relative;
+    width: 44vmin;
+    height: 34vmin;
+    filter: drop-shadow(0 2vmin 0 rgba(0, 0, 0, .45));
+    animation: flotar 2.4s ease-in-out infinite;
+    transition: opacity .3s;
+}
+
+#cofre .tapa,
+#cofre .cuerpo {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    background:
+        repeating-linear-gradient(90deg, transparent 0 4.5vmin, rgba(0,0,0,.18) 4.5vmin 5vmin),
+        linear-gradient(#a6551c, #6e3110);
+    border: 1.2vmin solid #ffcc33;
+    box-shadow:
+        inset 0 0 0 .8vmin #2b1200,
+        0 0 0 .8vmin #2b1200;
+}
+
+#cofre .tapa {
+    top: 0;
+    height: 42%;
+    border-radius: 8vmin 8vmin 0 0;
+    z-index: 2;
+    transform-origin: 15% 100%;
+    transition: transform .5s cubic-bezier(.3, 1.8, .5, 1);
+}
+
+#cofre .cuerpo {
+    bottom: 0;
+    height: 58%;
+}
+
+/* banda dorada vertical */
+#cofre .banda {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    bottom: 0;
+    width: 6vmin;
+    margin-left: -3vmin;
+    background: linear-gradient(90deg, #ffe680, #f0a800);
+    box-shadow: 0 0 0 .6vmin #2b1200;
+}
+
+/* cerradura */
+#cofre .cierre {
+    position: absolute;
+    left: 50%;
+    bottom: -4vmin;
+    width: 8vmin;
+    height: 8vmin;
+    margin-left: -4vmin;
+    background: linear-gradient(#fff1a8, #ffbf00);
+    border: .7vmin solid #2b1200;
+    z-index: 3;
+}
+
+#cofre .cierre::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 25%;
+    width: 1.6vmin;
+    height: 3.2vmin;
+    margin-left: -.8vmin;
+    background: #2b1200;
+}
+
+/* luz que sale de dentro al abrir */
+#cofre .cuerpo::before {
+    content: '';
+    position: absolute;
+    left: 5%;
+    right: 5%;
+    top: -3vmin;
+    height: 6vmin;
+    background: radial-gradient(ellipse, #fff 0%, #ffe36b 40%, transparent 70%);
+    opacity: 0;
+    transition: opacity .3s;
+}
+
+@keyframes flotar {
+    0%, 100% { translate: 0 0; }
+    50% { translate: 0 -1.5vmin; }
+}
+
+/* temblando antes de abrirse */
+#cofre.cargando {
+    animation: temblar .08s linear infinite;
+}
+
+@keyframes temblar {
+    0%   { translate: -.8vmin 0; rotate: -2deg; }
+    50%  { translate: .8vmin -.4vmin; rotate: 2deg; }
+    100% { translate: -.8vmin 0; rotate: -2deg; }
+}
+
+#cofre.abierto {
+    animation: none;
+}
+
+#cofre.abierto .tapa {
+    transform: translate(-6vmin, -16vmin) rotate(-32deg);
+}
+
+#cofre.abierto .cuerpo::before {
+    opacity: 1;
+}
+
+#cofre.oculto {
+    opacity: 0;
+}
+
+/* ---------- Botón ---------- */
+#boton {
+    font-family: inherit;
+    font-size: clamp(14px, 3.6vmin, 26px);
+    color: #2b1200;
+    background: linear-gradient(#fff1a8, #ffbf00);
+    border: none;
+    padding: 2.4vmin 5vmin;
+    box-shadow:
+        0 0 0 .7vmin #2b1200,
+        0 1.2vmin 0 .7vmin #2b1200;
+    cursor: pointer;
+    animation: latir 1.2s ease-in-out infinite;
+    transition: opacity .3s;
+}
+
+#boton:active {
+    translate: 0 1vmin;
+    box-shadow:
+        0 0 0 .7vmin #2b1200,
+        0 .2vmin 0 .7vmin #2b1200;
+}
+
+#boton:disabled {
+    opacity: 0;
+    pointer-events: none;
+}
+
+@keyframes latir {
+    0%, 100% { scale: 1; }
+    50% { scale: 1.07; }
+}
+
+/* ---------- Premio: foto + nombre ---------- */
+#premio {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    translate: -50% -50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4vmin;
+    opacity: 0;
+    transform: scale(.2) translateY(20vmin);
+    pointer-events: none;
+    z-index: 3;
+}
+
+#premio.visible {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+    transition: opacity .3s, transform .9s cubic-bezier(.2, 1.7, .4, 1);
+}
+
+/* del segundo 8 al 12 se disuelve */
+#premio.disolver {
+    opacity: 0;
+    filter: blur(14px);
+    transition: opacity 4s linear, filter 4s linear;
+}
+
+.marco {
+    position: relative;
+    width: 52vmin;
+    height: 52vmin;
+    border-radius: 22%;
+    padding: 1.6vmin;
+    background: conic-gradient(#fff6c2, #ffbf00, #ff6a00, #ffbf00, #fff6c2, #ffbf00, #ff6a00, #ffbf00, #fff6c2);
+    animation: brillo 1.6s ease-in-out infinite;
+}
+
+.marco img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 19%;
+    border: .8vmin solid #2b1200;
+    background: #2a1450;
+}
+
+/* si falta la foto sale la inicial */
+.marco.sin-foto::after {
+    content: attr(data-inicial);
+    position: absolute;
+    inset: 1.6vmin;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 19%;
+    border: .8vmin solid #2b1200;
+    background: #2a1450;
+    font-size: 20vmin;
+    color: #ffd84a;
+}
+
+@keyframes brillo {
+    0%, 100% { box-shadow: 0 0 4vmin 1vmin rgba(255, 200, 40, .6); }
+    50% { box-shadow: 0 0 9vmin 3vmin rgba(255, 220, 90, .95); }
+}
+
+#nombre {
+    font-size: clamp(22px, 7vmin, 60px);
+    color: #fff;
+    text-shadow:
+        .5vmin .5vmin 0 #b85c00,
+        1vmin 1vmin 0 #2b1200,
+        0 0 4vmin #ffcc33;
+    letter-spacing: .4vmin;
+}
+
+/* ---------- Flash ---------- */
+#flash {
+    position: fixed;
+    inset: 0;
+    background: #fff;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 10;
+}
+
+#flash.activo {
+    animation: destello .7s ease-out;
+}
+
+@keyframes destello {
+    0% { opacity: .95; }
+    100% { opacity: 0; }
+}
+
+/* ---------- Página de admin ---------- */
+body.admin {
+    overflow: auto;
+    padding: 30px;
+    font-size: 12px;
+    line-height: 2;
+}
+
+body.admin h1 {
+    color: #ffd84a;
+    margin-bottom: 20px;
+}
+
+body.admin table {
+    margin-top: 20px;
+    border-collapse: collapse;
+}
+
+body.admin td,
+body.admin th {
+    padding: 8px 12px;
+    border: 2px solid #6a4bb0;
+    text-align: left;
+}
+
+body.admin input {
+    width: 360px;
+    max-width: 60vw;
+    padding: 6px;
+    font-family: monospace;
+}
