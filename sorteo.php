@@ -11,6 +11,14 @@ if (getenv('CLAVE_ADMIN') === false || !hash_equals(getenv('CLAVE_ADMIN'), $clav
 }
 
 $gestor = new GestorAsignaciones();
+
+// Solo para pruebas: sorteo.php?clave=XXX&reset=1
+if (isset($_GET['reset'])) {
+    $gestor->borrarTodo();
+    header('Location: sorteo.php?clave=' . urlencode($clave));
+    exit;
+}
+
 $mensaje = 'El sorteo ya estaba hecho. Estos son los enlaces:';
 
 // Solo se sortea una vez
