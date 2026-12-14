@@ -10,7 +10,11 @@ class Conexion
         if (self::$pdo == null) {
             // Render da la URL de la BD en la variable de entorno DATABASE_URL
             // Formato: postgresql://usuario:contraseña@host:puerto/basedatos
-            $url = parse_url(getenv('DATABASE_URL'));
+            $url = parse_url(trim(getenv('DATABASE_URL'), " \"'"));
+
+            if (!isset($url['host']) || !isset($url['user'])) {
+                exit('DATABASE_URL mal puesta en Render: tiene que ser la Internal Database URL (postgresql://usuario:clave@host/bd)');
+            }
 
             $host = $url['host'];
             $puerto = isset($url['port']) ? $url['port'] : 5432;
