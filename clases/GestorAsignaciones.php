@@ -24,6 +24,11 @@ class GestorAsignaciones
         );
     }
 
+    public function borrarTodo()
+    {
+        $this->pdo->exec("TRUNCATE asignacion");
+    }
+
     public function haySorteo()
     {
         $total = $this->pdo->query("SELECT COUNT(*) FROM asignacion")->fetchColumn();
